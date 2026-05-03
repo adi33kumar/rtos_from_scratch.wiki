@@ -37,7 +37,21 @@ Task will be suspended if mutex is acquired by other task. Will be woken when mu
 **A spinlock is a lock held by a CPU, while a mutex is a lock held by a task.**
 ## Work deferring mechanism
 ### SoftIRQ
+Stands for software interrupt.
+Preempt all tasks except HW IRQs(since executed with IRQ enabled)
+Network devices and block devices directly uses softIRQs.
+Statically located during compile time.
+Represented by struct softirq_action structure.
+SoftIRQ can not preempt another soft IRQ. Only HW interrupts can.
+Executed with high priority with schedular preemption disabled but IRQ enabled.
+Concurrency: Soft IRQ can run on other processor at same time.(Advantage of Soft IRQ over hard IRQ).
+spin_lock and spin_unlock() should be used to acquire access of shared resource on other cores.
+
+How to define the event when to raise_soft_irq?
+
 ### TaskLets
+Built on top of HI_SOFTIRQ.
+Follow same rules as softIRQs but same tasklets never run concurrently.
 ### Workqueue
 ## Linux kernel interrupt management
 ### Design of interrupt handler
