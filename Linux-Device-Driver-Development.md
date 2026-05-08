@@ -54,6 +54,9 @@ Built on top of HI_SOFTIRQ.
 Follow same rules as softIRQs but same tasklets never run concurrently.
 ### Workqueue
 ## Linux kernel interrupt management
+The interrupts are enabled/disabled by setting/clearing the bits in processor status/control register.
+ISR must be registers at special location called vector table.
+Task which is done when interrupt is generated. Context saving and masking interrupt on local CPU then interrupt servicing.
 ### Design of interrupt handler
 
 1. Defining each system call for each device connected.
