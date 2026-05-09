@@ -61,3 +61,41 @@ Warm Boot: Secondary harts starting up via an SBI HSM call.
 
 Trampoline: The tiny bit of assembly code the secondary hart runs to enable its MMU before it can jump into C code.
 
+I/O Virtualisation
+
+qemu uses virtQueue for talking to devices. Three part of virtqueue 
+1. Descriptor Table: Array which contains, DATA RAM pointer, size of data and flags(RO or WO)
+2. Available ring: Indices of descriptor to tell the device, that some work is there to do.
+3. Used Ring: Device's inbox. Device puts the descriptor index here to tell the driver that work is done.
+
+Sending a network packet Workflow
+WorkFlow: Buffer preparation(Driver) ->  Notification to work to Device (Driver) -> Processing (Device) -> Completion(Device) -> Clean up (Driver)
+
+Adv:  Zero copy data transfer. Only pointers are moved.
+
+### Init Process
+ This process launches the first user process.
+
+
+### PMP (Physical Memory Protection)
+
+PMP is a RISC-V hardware feature that allows M-mode (the highest privilege) to set boundaries on what S-mode (Kernel) and U-mode (User apps) can access.
+
+PMP is configured using two sets of Control and Status Registers (CSRs):
+
+pmpaddrX: Stores the address boundary.
+
+pmpcfgX: A configuration byte that defines the permissions for that address range:
+
+R/W/X: Read, Write, Execute bits.
+
+A (Address Matching): Defines how the address is interpreted (e.g., NAPOT - Naturally Aligned Power-of-Two, or TOR - Top of Range).
+
+L (Locked): If set, even M-mode cannot change this setting until a system reset. This is crucial for "locking down" the system after boot.
+
+
+MIDELEG (Machine Interrupt Delegation): When a bit is set here, the hardware is told: "When this interrupt happens, don't wake me (M-Mode). Wake up the Supervisor (S-Mode) instead."
+
+MEDELEG (Machine Exception Delegation): This handles synchronous events like Page Faults or Illegal Instructions. If you didn't delegate these, every time a user program had a minor page fault, the CPU would trap into OpenSBI, slowing the system to a crawl.
+
+
