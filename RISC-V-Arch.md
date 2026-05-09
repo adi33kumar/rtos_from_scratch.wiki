@@ -98,4 +98,6 @@ MIDELEG (Machine Interrupt Delegation): When a bit is set here, the hardware is 
 
 MEDELEG (Machine Exception Delegation): This handles synchronous events like Page Faults or Illegal Instructions. If you didn't delegate these, every time a user program had a minor page fault, the CPU would trap into OpenSBI, slowing the system to a crawl.
 
+RISC-V uses a layered privilege model. OpenSBI runs in M-Mode and uses MEDELEG and MIDELEG to delegate standard interrupts and exceptions down to the S-Mode Kernel. This avoids the overhead of trapping into firmware for routine tasks like Page Faults or software interrupts, while still allowing the firmware to maintain control over secure hardware resources.
+
 
